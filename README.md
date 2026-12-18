@@ -49,10 +49,22 @@ la página baja la resolución sola, y sin tarjeta gráfica arranca en la calida
 - `?fps` muestra cuadros por segundo, el escalón de calidad y la gráfica que usa el navegador.
 - `?calidad=0` … `?calidad=3` deja fijo un escalón, para comparar.
 
+## En Vercel
+
+Vercel no guarda archivos, así que ahí la base vive en **Turso** (SQLite en internet). El mismo código sirve para los dos:
+
+- `api/servidor.js` es la función que atiende `/api/*`; `vercel.json` le manda esas rutas y `/a/:codigo` a `index.html`.
+- `npm run build` copia three.js a `public/vendor/`, y Vercel sirve `public/` tal cual.
+- Variables: `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN` (las pone Vercel al conectar Turso desde *Storage*).
+  Opcionales: `ABRE` y `MAX_ARBOLES`. Sin Turso, la API responde 503.
+- Los límites por persona se cuentan en la base (tabla `limites`), porque Vercel corre varias copias a la vez.
+- Para probar contra un Turso local: `docker run -p 8095:8080 ghcr.io/tursodatabase/libsql-server` y
+  `PRUEBA_TURSO=http://127.0.0.1:8095 npm test`.
+
 ## Para publicarlo
 
 - **Límites por persona (IP):** 10 árboles por hora, 40 regalos cada 10 min, 20 intentos de clave cada 10 min y
-  600 peticiones por minuto. Pasado eso responde 429 con `Retry-After`. Se ajustan en `LIMITES` de `server.js`.
+  600 peticiones por minuto. Pasado eso responde 429 con `Retry-After`. Se ajustan en `LIMITES` de `servidor.js`.
 - **`CONFIAR_PROXY=1`** solo si hay un proxy delante (ngrok, Cloudflare Tunnel, Caddy…): toma la IP real de la última
   entrada de `X-Forwarded-For`. Sin proxy déjalo en 0, o cualquiera podría inventarse la IP.
 - **`MAX_ARBOLES`** (50 000 por defecto) y 300 regalos por árbol.

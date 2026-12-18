@@ -2,3 +2,8 @@ node_modules
 .git
 *.test.js
 clave-*.txt
+api
+scripts
+vercel.json
+.vercel
+public/vendor

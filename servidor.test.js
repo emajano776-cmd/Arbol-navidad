@@ -4,13 +4,23 @@ import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { crear, LIMITES } from './server.js';
+import { crear, LIMITES } from './servidor.js';
 
 const ABRE = '2026-12-25T00:00:00-06:00';
 const REGALO = { de: ' Ana ', mensaje: 'Secreto <b>x</b>', forma: 'cubo', papel: 'liso', color: 'rojo', cinta: 'dorado' };
 
+// Con PRUEBA_TURSO=<url> las mismas pruebas corren contra un servidor Turso (libsql), vaciado antes de cada una.
+const TURSO = process.env.PRUEBA_TURSO;
+async function vaciarTurso() {
+  const { createClient } = await import('@libsql/client/web');
+  const cliente = createClient({ url: TURSO });
+  await cliente.executeMultiple('DROP TABLE IF EXISTS regalos; DROP TABLE IF EXISTS arboles; DROP TABLE IF EXISTS limites;');
+  cliente.close();
+}
+
 async function conServidor(opciones, prueba) {
-  const servidor = crear({ archivo: ':memory:', abre: ABRE, ...opciones });
+  if (TURSO && !opciones.archivo) await vaciarTurso();
+  const servidor = crear({ archivo: ':memory:', abre: ABRE, ...(TURSO && !opciones.archivo && { turso: { url: TURSO } }), ...opciones });
   await new Promise((listo) => servidor.listen(0, '127.0.0.1', listo));
   const base = `http://127.0.0.1:${servidor.address().port}`;
   const enviar = (ruta, datos, tipo = 'application/json') =>
@@ -92,7 +102,7 @@ test('los regalos de la primera versión pasan a un árbol propio', async (t) =>
 
 test('sirve la página de cada árbol, pero nada fuera de public', async () => {
   await conServidor({}, async ({ base }) => {
-    for (const ruta of ['/..%2fserver.js', '/vendor/..%2f..%2fserver.js', '/server.js', '/a/b/c'])
+    for (const ruta of ['/..%2fservidor.js', '/vendor/..%2f..%2fservidor.js', '/servidor.js', '/a/b/c'])
       assert.equal((await fetch(base + ruta)).status, 404, ruta);
     assert.equal((await fetch(`${base}/%`)).status, 400);
     for (const ruta of ['/', '/a/abc']) assert.match((await fetch(base + ruta)).headers.get('content-type'), /html/);
@@ -180,7 +190,7 @@ test('limita por persona, comprime la página y respalda la base', async () => {
   const carpeta = mkdtempSync(join(tmpdir(), 'regalos-'));
   try {
     const servidor = crear({ archivo: join(carpeta, 'regalos.db'), abre: ABRE });
-    for (let i = 0; i < 3; i++) servidor.respaldar(join(carpeta, 'respaldos'), 2);
+    for (let i = 0; i < 3; i++) await servidor.respaldar(join(carpeta, 'respaldos'), 2);
     const copias = readdirSync(join(carpeta, 'respaldos'));
     assert.equal(copias.length, 2);
     const copia = new DatabaseSync(join(carpeta, 'respaldos', copias[0]));

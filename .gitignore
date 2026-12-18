@@ -1,3 +1,5 @@
 node_modules
 .env
 clave-*.txt
+public/vendor
+.vercel
