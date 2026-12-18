@@ -11,9 +11,10 @@ import {
 const RAIZ = import.meta.dirname;
 const MAX_CUERPO = 400_000;   // cabe un dibujo
 const MAX_REGALOS = 300;
-// Límites por persona (dirección IP): [cuántas veces, en cuánto tiempo]. «api» cuenta toda petición a /api.
+// Límites por dirección IP: [cuántas veces, en cuánto tiempo]. «api» cuenta toda petición a /api.
+// Holgados a propósito: en una oficina todos salen a internet con la misma IP y cuentan como una sola persona.
 export const LIMITES = {
-  arboles: [10, 3_600_000], regalos: [40, 600_000], entrar: [20, 600_000], decorar: [120, 600_000], api: [600, 60_000],
+  arboles: [100, 3_600_000], regalos: [300, 600_000], entrar: [100, 600_000], decorar: [600, 600_000], api: [3000, 60_000],
 };
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',

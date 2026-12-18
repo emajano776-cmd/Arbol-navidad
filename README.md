@@ -63,8 +63,8 @@ Vercel no guarda archivos, así que ahí la base vive en **Turso** (SQLite en in
 
 ## Para publicarlo
 
-- **Límites por persona (IP):** 10 árboles por hora, 40 regalos cada 10 min, 20 intentos de clave cada 10 min y
-  600 peticiones por minuto. Pasado eso responde 429 con `Retry-After`. Se ajustan en `LIMITES` de `servidor.js`.
+- **Límites por persona (IP):** 100 árboles por hora, 300 regalos cada 10 min, 100 intentos de clave cada 10 min y
+  3000 peticiones por minuto. Son holgados porque en una oficina todos comparten la misma IP. Pasado eso responde 429 con `Retry-After`. Se ajustan en `LIMITES` de `servidor.js`.
 - **`CONFIAR_PROXY=1`** solo si hay un proxy delante (ngrok, Cloudflare Tunnel, Caddy…): toma la IP real de la última
   entrada de `X-Forwarded-For`. Sin proxy déjalo en 0, o cualquiera podría inventarse la IP.
 - **`MAX_ARBOLES`** (50 000 por defecto) y 300 regalos por árbol.
