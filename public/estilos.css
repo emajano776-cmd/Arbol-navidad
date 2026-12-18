@@ -49,6 +49,10 @@ dialog > form { flex: 1; }
 .lateral { position: fixed; inset: 16px 16px 16px auto; width: min(420px, calc(100vw - 32px)); height: auto; max-height: none; margin: 0; }
 .lateral::backdrop { background: none; }
 .centrado { width: min(440px, calc(100vw - 32px)); margin: auto; }
+/* En las ventanas centradas el contenido mide lo que mide (Safari encogía a 0 el «flex: 1» y las dejaba cortadas);
+   si no cabe en la pantalla, se desplaza por dentro. */
+.centrado { max-height: calc(100dvh - 32px); }
+.centrado .campos { flex: 0 1 auto; }
 .centrado::backdrop { background: #08080ab8; }
 .cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 16px 8px 28px; }
 h2 { font-size: 1.75rem; line-height: 1.1; letter-spacing: -.025em; }
