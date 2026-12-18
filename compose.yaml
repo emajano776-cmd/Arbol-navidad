@@ -1,0 +1,16 @@
+services:
+  regalos:
+    build: .
+    pull_policy: build
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${BIND:-127.0.0.1}:${PUERTO:-8090}:8080"
+    environment:
+      ABRE: ${ABRE:-2026-12-25T00:00:00-06:00}
+      MAX_ARBOLES: ${MAX_ARBOLES:-50000}
+      CONFIAR_PROXY: ${CONFIAR_PROXY:-0}
+    volumes:
+      - datos:/data
+volumes:
+  datos:
